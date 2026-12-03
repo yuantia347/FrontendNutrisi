@@ -953,16 +953,14 @@ function Grafik() {
       <Navbar />
 
 
-      <main className="container">
+      <main className="container grafik-page">
 
 
         {/* =================================================
             JUDUL
         ================================================= */}
 
-        <div className="page-title">
-          Grafik
-        </div>
+        
 
 
         {/* =================================================
@@ -1249,48 +1247,6 @@ function Grafik() {
         /* =================================================
            JUDUL
         ================================================= */
-
-        .page-title {
-
-          display:
-            inline-flex;
-
-          align-items:
-            center;
-
-          height:
-            48px;
-
-          padding:
-            0 20px;
-
-          margin-bottom:
-            18px;
-
-          border:
-            1px solid
-            #7d8781;
-
-          border-radius:
-            25px;
-
-          color:
-            #263b35;
-
-          font-size:
-            16px;
-
-          font-weight:
-            500;
-
-          background:
-            rgba(
-              255,
-              255,
-              255,
-              0.12
-            );
-        }
 
 
         /* =================================================
@@ -1890,6 +1846,35 @@ function Grafik() {
               13px;
           }
 
+        }
+
+      
+        /* Responsive khusus halaman Grafik */
+        .grafik-page, .grafik-page .charts-container,
+        .grafik-page .all-charts, .grafik-page .chart-card {
+          min-width: 0;
+          max-width: 100%;
+        }
+        @media (max-width: 768px) {
+          .grafik-page.container { padding: 8px 12px 25px; min-height: 0; }
+          .grafik-page .filter {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            padding: 12px;
+            margin: 0 0 12px;
+          }
+          .grafik-page .charts-container { margin-top: 0; padding-top: 0; }
+          .grafik-page .filter-group { min-width: 0; }
+          .grafik-page .filter select { width: 100%; min-width: 0; height: 42px; font-size: 12px; }
+          .grafik-page .filter-group label { font-size: 12px; }
+          .grafik-page .period-info { min-width: 0; grid-column: 1 / -1; height: 42px; }
+          .grafik-page .filter button { grid-column: 1 / -1; height: 44px; font-size: 13px; }
+          .grafik-page .chart-card { height: 355px; padding: 12px 8px 5px; }
+          .grafik-page .chart-header { height: 38px; padding-left: 4px; }
+          .grafik-page .chart-header h3 { font-size: 13px; }
+          .grafik-page .all-charts { gap: 12px; }
+          .grafik-page .batch-info { font-size: 12px; overflow-wrap: anywhere; }
         }
 
       `}</style>

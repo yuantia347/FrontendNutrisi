@@ -1766,6 +1766,221 @@ export default function Dashboard() {
         .recent-history-table .recent-on { color: #4d9b68; font-weight: 600; }
         .recent-history-table .recent-off { color: #d95353; font-weight: 600; }
 
+
+/* ==========================================
+   RESPONSIVE KHUSUS HP
+========================================== */
+
+@media (max-width: 768px) {
+
+  .dashboard-page {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .dashboard-content {
+    width: 100%;
+    min-width: 0;
+    padding: 20px 12px 25px;
+  }
+
+  /* Kartu sensor menjadi dua kolom */
+
+  .top-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .dashboard-card {
+    width: 100%;
+    min-width: 0;
+    height: 120px;
+    border-radius: 12px;
+  }
+
+  .dashboard-card > .card-title {
+    font-size: 12px;
+    min-height: 34px;
+    padding: 7px 5px;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .card-value {
+    font-size: 24px;
+    margin-top: 12px;
+    gap: 3px;
+  }
+
+  .card-value span {
+    font-size: 12px;
+  }
+
+  .card-description {
+    font-size: 10px;
+    margin: 6px 5px;
+    line-height: 1.4;
+  }
+
+  /* Pompa dan pengaduk */
+
+  .middle-section {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .middle-section .control-card {
+    height: 120px;
+    min-height: 120px;
+  }
+
+  .control-button {
+    width: 95px;
+    max-width: 90%;
+    height: 35px;
+    font-size: 12px;
+    margin: 12px auto 5px;
+  }
+
+  /* Informasi sistem dan tanaman */
+
+  .middle-section .info-card {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 140px;
+    padding: 14px;
+  }
+
+  .info-card h3 {
+    font-size: 14px;
+  }
+
+  .system-status {
+    font-size: 15px;
+  }
+
+  .system-detail {
+    flex-wrap: wrap;
+    white-space: normal;
+    gap: 8px;
+    font-size: 11px;
+  }
+
+  .system-detail strong {
+    font-size: 11px;
+  }
+
+  .plant-detail p {
+    font-size: 12px;
+    margin: 9px 0;
+  }
+
+  .plant-detail strong {
+    font-size: 12px;
+    white-space: normal;
+  }
+
+  /* Grafik monitoring */
+
+  .chart-card {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    padding: 12px 8px;
+    border-radius: 12px;
+  }
+
+  .chart-header {
+    height: auto;
+    min-height: 45px;
+    margin-bottom: 10px;
+  }
+
+  .chart-header h3 {
+    font-size: 14px;
+  }
+
+  .chart-header p {
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  .chart-container {
+    width: 100%;
+    min-width: 0;
+    height: 300px;
+  }
+
+  /* Histori data */
+
+  .recent-history-card {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    margin-top: 12px;
+    border-radius: 12px;
+  }
+
+  .recent-history-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .recent-history-header h3 {
+    font-size: 14px;
+  }
+
+  .recent-history-link {
+    font-size: 10px;
+    padding: 7px 10px;
+  }
+
+  .recent-history-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .recent-history-table {
+    min-width: 1050px;
+    font-size: 10px;
+  }
+}
+
+/* HP dengan layar kecil */
+
+@media (max-width: 360px) {
+
+  .dashboard-content {
+    padding: 15px 8px 20px;
+  }
+
+  .top-cards,
+  .middle-section {
+    gap: 8px;
+  }
+
+  .card-value {
+    font-size: 21px;
+  }
+
+  .dashboard-card > .card-title {
+    font-size: 11px;
+  }
+
+  .card-description {
+    font-size: 9px;
+  }
+}
+
+
       `}</style>
 
     </div>

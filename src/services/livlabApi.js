@@ -1,8 +1,10 @@
+const BASE_URL = `http://${window.location.hostname}:8000`;
 
-const BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL ||
-  "http://127.0.0.1:8000"
-).replace(/\/$/, "");
+console.log("Backend API:", BASE_URL);
+
+// ==================================================
+// KONVERSI STATUS
+// ==================================================
 
 function statusCode(value) {
   if (value === 1 || value === "1" || value === true) {
@@ -16,11 +18,16 @@ function statusCode(value) {
   return value == null ? "OFF" : String(value);
 }
 
+// ==================================================
+// NORMALISASI DATA LIVLAB
+// ==================================================
+
 export function normalizeEvent(event) {
   const m = event?.metrics || {};
 
   return {
     ...m,
+
     event_id: event?.event_id,
     timestamp: event?.event_timestamp,
     _time: event?.event_timestamp,
@@ -50,20 +57,41 @@ export function normalizeEvent(event) {
   };
 }
 
+// ==================================================
+// REQUEST API
+// ==================================================
+
 async function getJson(path) {
-  const response = await fetch(`${BASE_URL}${path}`);
-  const result = await response.json();
+  const url = `${BASE_URL}${path}`;
 
-  if (!response.ok || result.success === false) {
-    throw new Error(
-      typeof result.detail === "string"
-        ? result.detail
-        : `Gagal mengambil data: HTTP ${response.status}`
-    );
+  console.log("Request API:", url);
+
+  try {
+    const response = await fetch(url, {
+      method: "GET",
+      cache: "no-store",
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || result.success === false) {
+      throw new Error(
+        typeof result.detail === "string"
+          ? result.detail
+          : `Gagal mengambil data: HTTP ${response.status}`
+      );
+    }
+
+    return result;
+  } catch (error) {
+    console.error("Gagal mengambil data:", url, error);
+    throw error;
   }
-
-  return result;
 }
+
+// ==================================================
+// DATA SENSOR TERBARU
+// ==================================================
 
 export async function getLatest() {
   const result = await getJson(
@@ -74,6 +102,10 @@ export async function getLatest() {
 
   return event ? normalizeEvent(event) : null;
 }
+
+// ==================================================
+// HISTORI DATA
+// ==================================================
 
 export async function getHistory({
   page = 1,
@@ -91,6 +123,10 @@ export async function getHistory({
   return (result.data?.items || []).map(normalizeEvent);
 }
 
+// ==================================================
+// HISTORI FORMAT LAMA
+// ==================================================
+
 export async function getLegacyHistory() {
   const data = await getHistory({
     pageSize: 1000,
@@ -104,6 +140,10 @@ export async function getLegacyHistory() {
   };
 }
 
+// ==================================================
+// DATA GRAFIK
+// ==================================================
+
 export async function getSeries(metric) {
   const result = await getJson(
     `/api/series?metric=${encodeURIComponent(metric)}`
@@ -112,8 +152,15 @@ export async function getSeries(metric) {
   return result.data?.points || [];
 }
 
+// ==================================================
+// DATA BATCH TANAMAN
+// ==================================================
+
 export async function getPlantBatches() {
-  const events = await getHistory({ pageSize: 1000 });
+  const events = await getHistory({
+    pageSize: 1000,
+  });
+
   const batches = new Map();
 
   for (const event of events) {

@@ -820,6 +820,112 @@ function Histori() {
 
         }
 
+      
+        /* Layout mobile Histori */
+        @media (max-width: 768px) {
+          .histori-page {
+            padding: 8px 12px 25px;
+            min-width: 0;
+            min-height: 0;
+          }
+          .histori-filter {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin: 0 0 12px;
+            padding: 12px;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 3px 10px rgba(0,0,0,.08);
+          }
+          .histori-filter-item { min-width: 0; gap: 5px; }
+          .histori-filter-item label { margin-left: 2px; font-size: 12px; }
+          .histori-filter-item select,
+          .histori-filter-item input[type="date"] {
+            width: 100% !important;
+            min-width: 0;
+            max-width: 100%;
+            height: 42px !important;
+            box-sizing: border-box;
+            border: 1px solid #d7dfda !important;
+            border-radius: 9px !important;
+            background: #f7f9f8 !important;
+            font-size: 14px !important;
+          }
+          .histori-show-button {
+            grid-column: 1 / -1;
+            width: 100%; height: 44px; font-size: 13px;
+          }
+          .histori-data-card { min-width: 0; padding: 12px 10px; }
+          .histori-data-header { display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin: 0 0 12px; }
+          .histori-data-header .histori-data-title { font-size: 15px; }
+          .histori-export-actions { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin: 0; }
+          .histori-export-button { width: 100%; min-width: 0; height: 38px; padding: 0 5px; gap: 5px; font-size: 12px; }
+          .histori-export-button svg { width: 17px; height: 17px; }
+          .histori-table-wrapper { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+          .histori-table { min-width: 1200px; table-layout: auto; }
+          .histori-table th, .histori-table td { width: auto !important; padding: 8px; font-size: 11px; }
+          .histori-status-on, .histori-status-off { font-size: 11px; }
+          .histori-pagination { gap: 8px; margin-top: 12px; }
+          .histori-pagination button { width: auto; flex: 1; max-width: 120px; height: 38px; font-size: 11px; }
+          .histori-page-number { white-space: nowrap; font-size: 12px; }
+        }
+
+      
+        /* Perbaikan input tanggal iOS dan warna header */
+        @media (max-width: 768px) {
+          body:has(.histori-page) {
+            background: #dfeae2;
+          }
+          body:has(.histori-page) .navbar-header {
+            background: #dfeae2;
+          }
+          .histori-page .histori-filter-item {
+            width: 100%;
+            min-width: 0;
+          }
+          .histori-page .histori-filter-item input[type="date"] {
+            display: block;
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            box-sizing: border-box !important;
+            padding: 0 8px !important;
+            margin: 0;
+            font-size: 16px !important;
+            text-align: left;
+          }
+          .histori-filter-item input[type="date"]::-webkit-date-and-time-value {
+            min-width: 0;
+            margin: 0;
+            text-align: left;
+          }
+          .histori-filter-item input[type="date"]::-webkit-datetime-edit {
+            min-width: 0;
+            padding: 0;
+          }
+          .histori-date-field {
+            position: relative;
+            width: 100%;
+            min-width: 0;
+          }
+          .histori-date-field:has(.histori-date-placeholder) input { color: transparent !important; }
+          .histori-date-placeholder {
+            position: absolute;
+            left: 9px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #777;
+            font-size: 12px;
+            pointer-events: none;
+          }
+        }
+        @media (min-width: 769px) {
+          .histori-date-placeholder { display: none; }
+        }
+
       `}</style>
 
 
@@ -897,17 +1003,23 @@ function Histori() {
           {/* TANGGAL */}
           <div className="histori-filter-item">
             <label>Tanggal Mulai</label>
-            <input type="date" value={tanggalMulai} onChange={(e) => {
+            <div className="histori-date-field">
+              <input type="date" value={tanggalMulai} onChange={(e) => {
               setTanggalMulai(e.target.value);
               setShowData(false);
             }} style={{ width: 140, height: 37, padding: "0 10px", border: "none", borderRadius: 7, background: "#fff", outline: "none", fontFamily: "inherit", fontSize: 12, color: "#333" }} />
+              {!tanggalMulai && <span className="histori-date-placeholder" aria-hidden="true">Pilih tanggal</span>}
+            </div>
           </div>
           <div className="histori-filter-item">
             <label>Tanggal Akhir</label>
-            <input type="date" value={tanggalAkhir} onChange={(e) => {
+            <div className="histori-date-field">
+              <input type="date" value={tanggalAkhir} onChange={(e) => {
               setTanggalAkhir(e.target.value);
               setShowData(false);
             }} style={{ width: 140, height: 37, padding: "0 10px", border: "none", borderRadius: 7, background: "#fff", outline: "none", fontFamily: "inherit", fontSize: 12, color: "#333" }} />
+              {!tanggalAkhir && <span className="histori-date-placeholder" aria-hidden="true">Pilih tanggal</span>}
+            </div>
           </div>
 
           {/* BUTTON */}

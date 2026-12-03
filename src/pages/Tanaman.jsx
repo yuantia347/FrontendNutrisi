@@ -79,7 +79,8 @@ function getUmurTanaman(item, calculateAge) {
 
 // Komunikasi frontend hanya ke FastAPI, tidak langsung ke ESP32.
 async function batchRequest(path, options={}) {
-  const response=await fetch(`http://127.0.0.1:8000/api/esp32${path}`, {
+  const response = await fetch(
+  `http://${window.location.hostname}:8000/api/esp32${path}`, {
     ...options, headers:{"Content-Type":"application/json",...(options.headers||{})},
   });
   let data={};
@@ -100,6 +101,24 @@ function Tanaman() {
 
   const [loading, setLoading] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleteError, setDeleteError] = useState("");
+  const [deleteToast, setDeleteToast] = useState("");
+
+  useEffect(() => {
+    if (!deleteToast) return;
+    const timer = setTimeout(() => setDeleteToast(""), 4500);
+    return () => clearTimeout(timer);
+  }, [deleteToast]);
+
+  useEffect(() => {
+    if (!deleteTarget) return;
+    const old = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e) => { if (e.key === "Escape" && !deleting) setDeleteTarget(null); };
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = old; window.removeEventListener("keydown", onKey); };
+  }, [deleteTarget, deleting]);
 
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("");
@@ -316,16 +335,26 @@ function Tanaman() {
   // HAPUS
   // =====================================================
 
-  const handleDelete = async (item) => {
-    if (!window.confirm(`Hapus konfigurasi Batch ${item.batch} di ESP32? Dosing akan dihentikan. Histori LivLab tidak terhapus.`)) return;
+  const handleDelete = (item) => {
+    setDeleteError("");
+    setDeleteTarget(item);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget || deleting) return;
+    const item = deleteTarget;
     setDeleting(true);
+    setDeleteError("");
     try {
-      await batchRequest(`/batch/${encodeURIComponent(item.batch)}`,{method:"DELETE"});
+      await batchRequest(`/batch/${encodeURIComponent(item.batch)}`, {method:"DELETE"});
+      setDeleteTarget(null);
+      setDeleteToast(`Konfigurasi ${getLabelBatch(item)} berhasil dihapus.`);
       setMessage(`Konfigurasi Batch ${item.batch} berhasil dihapus dari ESP32. Histori tetap tersimpan di LivLab.`);
       setMessageType("success");
       await loadBatches();
-    } catch(e) {setMessage(e.message);setMessageType("error");}
-    finally {setDeleting(false);}
+    } catch (e) {
+      setDeleteError(e.message);
+    } finally { setDeleting(false); }
   };
 
 
@@ -411,7 +440,7 @@ function Tanaman() {
     <>
       <Navbar />
 
-      <main className="container">
+      <main className="container tanaman-page">
 
         {/* =================================================
             TAMBAH BATCH
@@ -552,45 +581,45 @@ function Tanaman() {
 
           <div className="table-wrapper">
 
-            <table>
+            <table role="table">
 
-              <thead>
+              <thead role="rowgroup">
 
-                <tr>
+                <tr role="row">
 
-                  <th className="col-no">
+                  <th role="columnheader" className="col-no">
                     No
                   </th>
 
-                  <th className="col-batch">
+                  <th role="columnheader" className="col-batch">
                     Batch
                   </th>
 
-                  <th className="col-date">
+                  <th role="columnheader" className="col-date">
                     Tanggal Tanam
                   </th>
 
-                  <th className="col-date">
+                  <th role="columnheader" className="col-date">
                     Tanggal Selesai
                   </th>
 
-                  <th className="col-age">
+                  <th role="columnheader" className="col-age">
                     Umur
                   </th>
 
-                  <th className="col-phase">
+                  <th role="columnheader" className="col-phase">
                     Fase
                   </th>
 
-                  <th className="col-setpoint">
+                  <th role="columnheader" className="col-setpoint">
                     Setpoint
                   </th>
 
-                  <th className="col-status">
+                  <th role="columnheader" className="col-status">
                     Status
                   </th>
 
-                  <th className="col-action">
+                  <th role="columnheader" className="col-action">
                     Aksi
                   </th>
 
@@ -599,14 +628,14 @@ function Tanaman() {
               </thead>
 
 
-              <tbody>
+              <tbody role="rowgroup">
 
                 {batches.length ===
                 0 ? (
 
-                  <tr>
+                  <tr role="row">
 
-                    <td
+                    <td role="cell"
                       colSpan="9"
                       className="empty-data"
                     >
@@ -626,13 +655,13 @@ function Tanaman() {
                         getPhase(age ?? 0);
 
                       return (
-                        <tr
+                        <tr role="row"
                           key={
                             `${getLabelBatch(item)}-${index}`
                           }
                         >
 
-                          <td>
+                          <td role="cell">
                             {
                               startIndex +
                               index +
@@ -641,36 +670,36 @@ function Tanaman() {
                           </td>
 
 
-                          <td className="batch-name">
+                          <td role="cell" className="batch-name">
                             {getLabelBatch(item)}
                           </td>
 
 
-                          <td>
+                          <td role="cell">
                             {formatDate(
                               item.tanggal_masuk_nft
                             )}
                           </td>
 
 
-                          <td>
+                          <td role="cell">
                             {formatDate(getTanggalSelesai(item.tanggal_masuk_nft))}
                           </td>
 
 
-                          <td>
+                          <td role="cell">
                             {age == null ? "-" : `${age} hari`}
                           </td>
 
 
-                          <td>
+                          <td role="cell">
                             {
                               getLabelFase(item.fase, phaseData.phase)
                             }
                           </td>
 
 
-                          <td>
+                          <td role="cell">
                             {
                               item.setpoint ?? phaseData.setpoint
                             }{" "}
@@ -678,7 +707,7 @@ function Tanaman() {
                           </td>
 
 
-                          <td>
+                          <td role="cell">
 
                             <span
                               className={`status ${
@@ -695,7 +724,7 @@ function Tanaman() {
 
                           {/* AKSI */}
 
-                          <td>
+                          <td role="cell">
 
                             <div className="action-buttons">
 
@@ -818,6 +847,26 @@ function Tanaman() {
         </section>
 
       </main>
+      {deleteTarget && (
+        <div className="batch-delete-overlay" onClick={() => !deleting && setDeleteTarget(null)}>
+          <section className="batch-delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-title" aria-describedby="delete-description" onClick={e => e.stopPropagation()}>
+            <button type="button" className="batch-delete-close" aria-label="Tutup" disabled={deleting} onClick={() => setDeleteTarget(null)}>×</button>
+            <div className="batch-delete-halo"><div className="batch-delete-icon">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V3h8v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg>
+            </div></div>
+            <h2 id="delete-title">Hapus batch ini?</h2>
+            <p id="delete-description">Konfigurasi batch di ESP32 akan dihapus dan dosing dihentikan. Histori LivLab tetap tersimpan.</p>
+            <div className="batch-delete-summary"><div className="batch-delete-plant"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 22v-9M12 15C4 15 3 9 3 5c6 0 9 3 9 8M12 13c0-6 4-9 9-9 0 6-3 10-9 10"/></svg></div><div><strong>{getLabelBatch(deleteTarget)}</strong><small>Informasi Tanaman · {formatDate(deleteTarget.tanggal_masuk_nft)}</small></div></div>
+            {deleteError && <p className="batch-delete-error" role="alert">{deleteError}</p>}
+            <div className="batch-delete-actions">
+              <button type="button" autoFocus disabled={deleting} onClick={() => setDeleteTarget(null)}>Batal</button>
+              <button type="button" disabled={deleting} onClick={confirmDelete}>{deleting ? "Menghapus..." : "Hapus Batch"}</button>
+            </div>
+          </section>
+        </div>
+      )}
+      {deleteToast && <div className="batch-delete-toast" role="status"><span>✓</span><div><strong>Berhasil dihapus</strong><small>{deleteToast} Histori tetap tersimpan.</small></div><button type="button" aria-label="Tutup notifikasi" onClick={() => setDeleteToast("")}>×</button></div>}
+
 
 
       {/* =====================================================
@@ -1728,6 +1777,141 @@ function Tanaman() {
           }
         }
 
+      
+        /* Mobile: form dan kartu batch, tanpa mengubah desktop */
+        @media (max-width: 768px) {
+          .tanaman-page.container {
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+            min-height: 0;
+            margin: 0;
+            padding: 12px 12px 28px;
+          }
+          .tanaman-page .add-section {
+            background: #f5f9f6;
+            border-radius: 16px;
+            padding: 16px;
+            margin: 0 0 18px;
+          }
+          .tanaman-page .section-label {
+            margin: 0 0 14px;
+            font-size: 16px;
+            font-weight: 600;
+          }
+          .tanaman-page .form-batch {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 12px;
+            margin: 0;
+          }
+          .tanaman-page .input-group { min-width: 0; width: 100%; }
+          .tanaman-page .input-group label { padding-left: 0; color: #52685c; }
+          .tanaman-page .input-group input {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+            height: 46px;
+            font-size: 16px;
+            border: 1px solid #dce5df;
+            box-sizing: border-box;
+          }
+          .tanaman-page input[readonly] { background: #eaf0ec; }
+          .tanaman-page .btn-add,
+          .tanaman-page .btn-save,
+          .tanaman-page .btn-cancel {
+            width: 100%; height: 44px; font-size: 13px; margin: 0;
+          }
+          .tanaman-page .message { overflow-wrap: anywhere; margin: 12px 0 0; }
+          .tanaman-page .table-card {
+            width: 100%; min-width: 0; min-height: 0;
+            padding: 0; margin: 0; background: transparent;
+            box-shadow: none; border: 0;
+          }
+          .tanaman-page .table-wrapper {
+            width: 100%; min-width: 0; overflow: visible;
+            border: 0; border-radius: 0; background: transparent;
+          }
+          .tanaman-page table,
+          .tanaman-page tbody {
+            display: block; width: 100%; min-width: 0; max-width: 100%;
+          }
+          .tanaman-page thead {
+            position: absolute; width: 1px; height: 1px;
+            overflow: hidden; clip-path: inset(50%);
+          }
+          .tanaman-page tbody tr {
+            display: grid; grid-template-columns: minmax(0, 1fr);
+            padding: 14px; margin: 0 0 12px;
+            background: #fff; border-radius: 16px;
+            box-shadow: 0 3px 9px rgba(0,0,0,.07);
+          }
+          .tanaman-page tbody td {
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 12px; width: 100%; min-width: 0; height: auto;
+            padding: 9px 0; border: 0; border-bottom: 1px solid #edf1ee;
+            text-align: right; white-space: normal; overflow-wrap: anywhere;
+            font-size: 12px;
+          }
+          .tanaman-page tbody td::before {
+            flex: 0 0 42%; text-align: left; color: #64766b; font-weight: 500;
+          }
+          .tanaman-page tbody td:nth-child(1):not(.empty-data) { display: none; }
+          .tanaman-page tbody td:nth-child(2) {
+            font-size: 16px; font-weight: 600; color: #356b4b;
+            justify-content: flex-start; padding-top: 0;
+          }
+          .tanaman-page tbody td:nth-child(3)::before { content: 'Tanggal Tanam'; }
+          .tanaman-page tbody td:nth-child(4)::before { content: 'Tanggal Selesai'; }
+          .tanaman-page tbody td:nth-child(5)::before { content: 'Umur'; }
+          .tanaman-page tbody td:nth-child(6)::before { content: 'Fase'; }
+          .tanaman-page tbody td:nth-child(7)::before { content: 'Setpoint'; }
+          .tanaman-page tbody td:nth-child(8)::before { content: 'Status'; }
+          .tanaman-page tbody td:nth-child(9) { padding: 12px 0 0; border: 0; }
+          .tanaman-page .status { padding: 6px 10px; white-space: normal; }
+          .tanaman-page .action-buttons {
+            display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+          }
+          .tanaman-page .action-buttons button {
+            width: 100%; min-width: 0; height: 44px; font-size: 12px; border-radius: 10px;
+          }
+          .tanaman-page tbody td.empty-data {
+            display: flex; justify-content: center; min-height: 100px; border: 0;
+          }
+          .tanaman-page .pagination { gap: 8px; margin: 16px 0 0; }
+          .tanaman-page .page-button {
+            flex: 1; min-width: 0; padding: 0 8px; height: 44px; font-size: 11px;
+          }
+          .tanaman-page .page-number { flex-shrink: 0; font-size: 13px; }
+        }
+
+
+        .batch-delete-overlay { position: fixed; inset: 0; z-index: 10000; background: rgba(24,40,31,.48); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 18px; }
+        .batch-delete-modal { position: relative; width: 100%; max-width: 410px; max-height: 90vh; overflow-y: auto; background: #fff; border-radius: 26px; padding: 30px 24px 24px; box-shadow: 0 24px 80px rgba(20,40,30,.24); text-align: center; animation: batchModalIn .2s ease-out; }
+        @keyframes batchModalIn { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+        .batch-delete-close { position: absolute; top: 12px; right: 12px; border: 0; border-radius: 50%; width: 32px; height: 32px; background: #f2f5f3; color: #77837b; font-size: 23px; cursor: pointer; }
+        .batch-delete-halo { width: 88px; height: 88px; border-radius: 50%; background: #fff1f1; display: grid; place-items: center; margin: 0 auto 18px; }
+        .batch-delete-icon { width: 64px; height: 64px; border-radius: 50%; background: #ffe0e0; color: #d94b4b; display: grid; place-items: center; }
+        .batch-delete-modal h2 { font-size: 22px; color: #26332f; margin: 0 0 10px; }
+        .batch-delete-modal p { font-size: 13px; line-height: 1.65; color: #718078; margin: 0 0 18px; }
+        .batch-delete-summary { display: flex; align-items: center; gap: 12px; text-align: left; background: #f3f7f4; border: 1px solid #e5ede7; border-radius: 14px; padding: 12px; margin-bottom: 22px; }
+        .batch-delete-plant { flex-shrink: 0; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: #e1eee4; color: #4c9165; }
+        .batch-delete-summary strong, .batch-delete-summary small, .batch-delete-toast small { display: block; overflow-wrap: anywhere; }
+        .batch-delete-summary strong { color: #26332f; font-size: 14px; }
+        .batch-delete-summary small { color: #77857d; font-size: 11px; margin-top: 4px; }
+        .batch-delete-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+        .batch-delete-actions button { min-height: 46px; border-radius: 12px; border: 1px solid #dce5df; background: white; color: #52645a; font: 500 13px inherit; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+        .batch-delete-actions button:last-child { background: #d94b4b; color: white; border-color: #d94b4b; }
+        .batch-delete-actions button:last-child:hover:not(:disabled) { background: #bd3838; }
+        .batch-delete-modal button:disabled { opacity: .55; cursor: wait; }
+        .batch-delete-modal .batch-delete-error { color: #b83232; background: #fff1f1; padding: 10px; border-radius: 10px; overflow-wrap: anywhere; }
+        .batch-delete-toast { position: fixed; z-index: 10001; right: 18px; bottom: 24px; width: min(390px, calc(100% - 36px)); background: white; border: 1px solid #dce9df; border-radius: 16px; box-shadow: 0 8px 30px #26332f26; padding: 15px; display: flex; align-items: center; gap: 12px; color: #26332f; animation: batchModalIn .2s ease-out; }
+        .batch-delete-toast > span { flex-shrink: 0; background: #e1f2e5; color: #399653; border-radius: 50%; width: 36px; height: 36px; display: grid; place-items: center; }
+        .batch-delete-toast strong { font-size: 14px; }
+        .batch-delete-toast small { font-size: 11px; color: #718078; }
+        .batch-delete-toast button { margin-left: auto; border: 0; background: transparent; color: #77837b; font-size: 22px; cursor: pointer; }
+        @media (prefers-reduced-motion: reduce) { .batch-delete-modal, .batch-delete-toast { animation: none; } }
       `}</style>
     </>
   );
