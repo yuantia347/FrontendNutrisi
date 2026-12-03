@@ -446,10 +446,13 @@ function Tanaman() {
             TAMBAH BATCH
         ================================================= */}
 
-        <section className="add-section">
+        <section className={`add-section ${editingBatch ? "is-editing" : ""}`}>
 
-          <div className="section-label">
-            Tambah Batch
+          <div className="form-heading">
+            <div className="section-label">
+              {editingBatch ? "Edit Batch" : "Tambah Batch"}
+            </div>
+            <p className="form-description">{editingBatch ? `Perbarui informasi Batch ${editingBatch}.` : "Masukkan nomor batch dan tanggal mulai penanaman."}</p>
           </div>
 
           <div className="form-batch">
@@ -516,39 +519,28 @@ function Tanaman() {
             </div>
 
 
-            {/* TOMBOL */}
-
-            <button
-              className={
-                editingBatch
-                  ? "btn-save"
-                  : "btn-add"
-              }
-              onClick={
-                handleAddBatch
-              }
-              disabled={loading}
-            >
-              {loading
-                ? "Menyimpan..."
-                : editingBatch
-                ? "Simpan"
-                : "Tambah"}
-            </button>
-
-
-            {/* BATAL */}
-
-            {editingBatch && (
+            {/* TOMBOL AKSI */}
+            <div className="form-actions">
               <button
-                className="btn-cancel"
-                onClick={
-                  handleCancelEdit
-                }
+                type="button"
+                className={editingBatch ? "btn-save" : "btn-add"}
+                onClick={handleAddBatch}
+                disabled={loading}
               >
-                Batal
+                {loading ? "Menyimpan..." : editingBatch ? "Simpan Perubahan" : "+ Tambah Batch"}
               </button>
-            )}
+
+              {editingBatch && (
+                <button
+                  type="button"
+                  className="btn-cancel"
+                  onClick={handleCancelEdit}
+                  disabled={loading}
+                >
+                  Batal
+                </button>
+              )}
+            </div>
 
           </div>
 
@@ -1886,6 +1878,183 @@ function Tanaman() {
           .tanaman-page .page-number { flex-shrink: 0; font-size: 13px; }
         }
 
+
+        /* Kelompok tombol form pada desktop */
+        .tanaman-page .form-actions {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+
+        /* Perapian khusus form Tambah/Edit pada HP */
+        @media (max-width: 768px) {
+          .tanaman-page .add-section {
+            width: 100%;
+            padding: 18px 16px;
+            margin: 0 0 18px;
+            background: #ffffff;
+            border: 1px solid #e4ece6;
+            border-radius: 18px;
+            box-shadow: 0 4px 14px rgba(38, 59, 53, 0.07);
+          }
+
+          .tanaman-page .form-heading {
+            margin-bottom: 18px;
+          }
+
+          .tanaman-page .section-label {
+            margin: 0 0 5px;
+            color: #263b35;
+            font-size: 17px;
+            line-height: 1.35;
+            font-weight: 650;
+          }
+
+          .tanaman-page .form-description {
+            margin: 0;
+            color: #7b8980;
+            font-size: 12px;
+            line-height: 1.5;
+          }
+
+          .tanaman-page .form-batch {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 14px;
+            width: 100%;
+            margin: 0;
+          }
+
+          .tanaman-page .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            width: 100%;
+            min-width: 0;
+          }
+
+          .tanaman-page .input-group label {
+            padding: 0;
+            color: #52685c;
+            font-size: 12px;
+            line-height: 1.4;
+            font-weight: 600;
+          }
+
+          .tanaman-page .input-group input {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+            height: 48px;
+            padding: 0 13px;
+            border: 1px solid #dce5df;
+            border-radius: 10px;
+            background: #fbfdfb;
+            color: #35413c;
+            font-family: inherit;
+            font-size: 16px;
+            box-sizing: border-box;
+            -webkit-appearance: none;
+            appearance: none;
+          }
+
+          /* Posisi teks pada input tanggal agar sejajar vertikal di HP */
+          .tanaman-page .input-group input[type="date"] {
+            display: block;
+            height: 48px;
+            min-height: 48px;
+            padding-top: 0;
+            padding-bottom: 0;
+            line-height: normal;
+            vertical-align: middle;
+          }
+
+          .tanaman-page .input-group input[type="date"]::-webkit-date-and-time-value {
+            display: flex;
+            align-items: center;
+            height: 100%;
+            min-height: 1.4em;
+            line-height: normal;
+            margin: 0;
+            text-align: left;
+          }
+
+          .tanaman-page .input-group input[type="date"]::-webkit-datetime-edit {
+            display: flex;
+            align-items: center;
+            padding: 0;
+            line-height: normal;
+          }
+
+          .tanaman-page .input-group input[type="date"]::-webkit-calendar-picker-indicator {
+            margin: 0;
+          }
+
+          .tanaman-page .input-group input:focus {
+            border-color: #55a871;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(78, 157, 103, .12);
+          }
+
+          .tanaman-page .input-group input[readonly] {
+            background: #edf3ef;
+            color: #718078;
+          }
+
+          .tanaman-page .form-actions {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 9px;
+            width: 100%;
+            margin-top: 3px;
+          }
+
+          .tanaman-page .form-actions button {
+            width: 100%;
+            min-width: 0;
+            min-height: 47px;
+            height: auto;
+            padding: 11px 14px;
+            margin: 0;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: normal;
+          }
+
+          .tanaman-page .form-actions .btn-add,
+          .tanaman-page .form-actions .btn-save {
+            background: #398653;
+            color: #ffffff;
+          }
+
+          .tanaman-page .form-actions .btn-cancel {
+            background: #edf2ee;
+            color: #52645a;
+          }
+
+          .tanaman-page .message {
+            margin: 13px 0 0;
+            padding: 10px 12px;
+            border-radius: 9px;
+            background: #f2f7f3;
+            font-size: 12px;
+            line-height: 1.55;
+            overflow-wrap: anywhere;
+          }
+
+          .tanaman-page .message-error {
+            background: #fff3f2;
+          }
+        }
+
+        @media (max-width: 380px) {
+          .tanaman-page .add-section { padding: 15px 13px; }
+          .tanaman-page .form-batch { gap: 12px; }
+          .tanaman-page .input-group input { height: 46px; }
+        }
 
         .batch-delete-overlay { position: fixed; inset: 0; z-index: 10000; background: rgba(24,40,31,.48); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 18px; }
         .batch-delete-modal { position: relative; width: 100%; max-width: 410px; max-height: 90vh; overflow-y: auto; background: #fff; border-radius: 26px; padding: 30px 24px 24px; box-shadow: 0 24px 80px rgba(20,40,30,.24); text-align: center; animation: batchModalIn .2s ease-out; }
